@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>Photo Frame</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #frameBox {
+      position: relative;
+      width: 600px;
+      max-width: 95%;
+      margin: 20px auto;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    input, button {
+      padding: 10px 15px;
+      font-size: 16px;
+      margin: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2>Photo Frame Upload</h2>
+
+  <input type="file" id="upload" accept="image/*">
+  <br>
+  <button id="download">Download Image</button>
+
+  <div id="frameBox">
+    <canvas id="canvas" width="1080" height="1080"></canvas>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const upload = document.getElementById("upload");
+    const download = document.getElementById("download");
+
+    const frame = new Image();
+    frame.src = "frame.png"; // same folder e thakbe
+
+    frame.onload = () => {
+      ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+    };
+
+    upload.addEventListener("change", function () {
+      const file = this.files[0];
+      if (!file) return;
+
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 👉 photo position & size (frame er white area onujayi adjust)
+        const x = 190;
+        const y = 200;
+        const w = 700;
+        const h = 700;
+
+        ctx.drawImage(img, x, y, w, h);
+        ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+      };
+
+      img.src = URL.createObjectURL(file);
+    });
+
+    download.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "photo_with_frame.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+  </script>
+
+</body>
+</html>
